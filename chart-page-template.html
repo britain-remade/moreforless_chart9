@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Five of the fifteen most expensive European tram projects are British</title>
+  <style>
+    :root {
+      --br-blue: #2161ff;
+      --br-navy: #000032;
+      --br-black: #111111;
+      --text-grey: #5b5f69;
+      --grid-grey: #d9dde6;
+      --muted-bar: #dce7ff;
+      --paper: #ffffff;
+      --plot-left: 22.5rem;
+      --plot-max: 150;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--br-black);
+      font-family: "FS Elliot", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .chart-page {
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 3.1rem 4.5rem 1.8rem;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 94rem;
+      font-size: 2.95rem;
+      line-height: 1.05;
+      font-weight: 800;
+    }
+
+    .subhead {
+      margin: 0.85rem 0 1.25rem;
+      font-size: 1.45rem;
+      line-height: 1.2;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 1.05rem;
+      margin: 0 0 1rem;
+      color: var(--br-navy);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .swatch {
+      width: 1.08rem;
+      height: 1.08rem;
+      display: inline-block;
+      transform: translateY(0.01rem);
+    }
+
+    .swatch.other {
+      background: var(--muted-bar);
+    }
+
+    .swatch.uk {
+      background: var(--br-blue);
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: var(--plot-left) 1fr;
+      align-items: end;
+      min-width: 0;
+      color: var(--text-grey);
+      font-size: 0.95rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .ticks {
+      position: relative;
+      min-width: 0;
+      height: 1.2rem;
+    }
+
+    .tick-label {
+      position: absolute;
+      top: 0;
+      translate: -50% 0;
+      white-space: nowrap;
+    }
+
+    .tick-label:first-child {
+      translate: 0 0;
+    }
+
+    .tick-label:last-child {
+      translate: -100% 0;
+    }
+
+    .chart {
+      position: relative;
+      display: grid;
+      grid-template-columns: var(--plot-left) 1fr;
+      min-width: 0;
+      row-gap: 0.42rem;
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0 0 0 var(--plot-left);
+      pointer-events: none;
+    }
+
+    .grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--grid-grey);
+    }
+
+    .label {
+      position: relative;
+      z-index: 2;
+      align-self: center;
+      padding-right: 1.25rem;
+      color: var(--br-navy);
+      font-size: 1.08rem;
+      line-height: 1.05;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .row.highlight-uk.label {
+      color: var(--br-blue);
+      font-weight: 800;
+    }
+
+    .bar-shell {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      height: 1.75rem;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .bar {
+      position: relative;
+      min-width: 2px;
+      background: var(--muted-bar);
+    }
+
+    .row.highlight-uk .bar {
+      background: var(--br-blue);
+    }
+
+    .value {
+      position: absolute;
+      right: 0.62rem;
+      top: 50%;
+      translate: 0 -50%;
+      color: var(--br-navy);
+      font-size: 0.98rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .row.highlight-uk .value {
+      color: #ffffff;
+    }
+
+    .bar[data-too-short="true"] .value {
+      right: auto;
+      left: calc(100% + 0.5rem);
+      color: var(--br-navy);
+    }
+
+    .footer {
+      margin-top: 1.35rem;
+    }
+
+    .notes {
+      max-width: 67rem;
+      color: var(--text-grey);
+    }
+
+    .note {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.3;
+      font-style: italic;
+    }
+
+    .source {
+      margin: 0.42rem 0 0;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      padding-bottom: 0.05rem;
+    }
+
+    .cbp-logo {
+      width: 14rem;
+      height: auto;
+      display: block;
+    }
+
+    .brm-logo {
+      width: 12.5rem;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 1200px) {
+      .chart-page {
+        padding: 2.5rem 2.35rem 1.7rem;
+      }
+
+      h1 {
+        font-size: 2.35rem;
+      }
+
+      .subhead {
+        font-size: 1.22rem;
+      }
+
+      :root {
+        --plot-left: 18.5rem;
+      }
+
+      .label {
+        font-size: 0.94rem;
+      }
+
+      .cbp-logo {
+        width: 11.5rem;
+      }
+
+      .brm-logo {
+        width: 10.25rem;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .chart-page {
+        padding: 1.35rem 0.85rem 1rem;
+      }
+
+      h1 {
+        max-width: 24rem;
+        font-size: 1.5rem;
+      }
+
+      .subhead {
+        margin-top: 0.55rem;
+        font-size: 0.94rem;
+      }
+
+      .legend {
+        gap: 0.85rem;
+        font-size: 0.76rem;
+      }
+
+      .swatch {
+        width: 0.82rem;
+        height: 0.82rem;
+      }
+
+      :root {
+        --plot-left: 0rem;
+      }
+
+      .scale {
+        grid-template-columns: 1fr;
+        font-size: 0.68rem;
+      }
+
+      .scale > div:first-child {
+        display: none;
+      }
+
+      .tick-label:nth-child(even) {
+        display: none;
+      }
+
+      .chart {
+        grid-template-columns: 1fr;
+        row-gap: 0.14rem;
+      }
+
+      .grid {
+        inset: 0;
+      }
+
+      .label {
+        align-self: end;
+        width: fit-content;
+        max-width: 100%;
+        margin-top: 0.18rem;
+        padding: 0 0.22rem 0 0;
+        background: var(--paper);
+        font-size: 0.66rem;
+        line-height: 1.08;
+        text-align: left;
+        white-space: normal;
+      }
+
+      .bar-shell {
+        height: 1.08rem;
+        margin-bottom: 0.08rem;
+      }
+
+      .value {
+        right: 0.35rem;
+        font-size: 0.64rem;
+      }
+
+      .footer {
+        display: block;
+        margin-top: 1rem;
+      }
+
+      .note {
+        font-size: 0.72rem;
+      }
+
+      .source {
+        font-size: 0.7rem;
+      }
+
+      .logos {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 0.9rem;
+      }
+
+      .cbp-logo {
+        width: 8.15rem;
+      }
+
+      .brm-logo {
+        width: 7.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chart-page" aria-labelledby="chart-title">
+    <h1 id="chart-title">Five of the fifteen most expensive European tram projects are British</h1>
+    <p class="subhead">Top 15 tram and light-rail projects in Western Europe by cost per mile of new track.</p>
+
+    <div class="legend" aria-label="Colour key">
+      <span class="legend-item"><span class="swatch other"></span>Other country</span>
+      <span class="legend-item"><span class="swatch uk"></span>UK</span>
+    </div>
+
+    <div class="scale" aria-hidden="true">
+      <div></div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+
+    <section class="chart" id="chart" aria-label="Cost per mile of new track"></section>
+
+    <footer class="footer">
+      <div class="notes">
+        <p class="note">Excludes extensions shorter than 5 km, whose per-mile metric is distorted by fixed costs.</p>
+        <p class="source">Source: Britain Remade Infrastructure Cost Database; CBP analysis.</p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const data = [
+      { project: "Madrid ML 1", value: 142.0, isUk: false },
+      { project: "Trafford Park Line", value: 102.5, isUk: true },
+      { project: "Edinburgh tram 1st phase", value: 96.0, isUk: true },
+      { project: "Malaga Light Metro", value: 91.5, isUk: false },
+      { project: "Luas Cross City", value: 91.0, isUk: false },
+      { project: "Madrid ML 2", value: 90.1, isUk: false },
+      { project: "Paris Line T12", value: 82.3, isUk: false },
+      { project: "Line from Wednesbury to Brierley Hill", value: 80.9, isUk: true },
+      { project: "Paris Line T10", value: 80.8, isUk: false },
+      { project: "Uithof Line", value: 75.6, isUk: false },
+      { project: "Leeds Supertram", value: 58.8, isUk: true },
+      { project: "Madrid ML 3", value: 57.8, isUk: false },
+      { project: "Granada Line 1", value: 56.0, isUk: false },
+      { project: "Phase 2 Nottingham Trams", value: 52.4, isUk: true },
+      { project: "Zaragoza Tram", value: 51.8, isUk: false }
+    ];
+
+    const max = 150;
+    const ticks = Array.from({ length: 16 }, (_, index) => index * 10);
+    const ticksEl = document.querySelector("#ticks");
+    const chartEl = document.querySelector("#chart");
+
+    function pct(value) {
+      return `${(value / max) * 100}%`;
+    }
+
+    for (const tick of ticks) {
+      const tickLabel = document.createElement("span");
+      tickLabel.className = "tick-label";
+      tickLabel.style.left = pct(tick);
+      tickLabel.textContent = `£${tick}m`;
+      ticksEl.append(tickLabel);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    grid.setAttribute("aria-hidden", "true");
+    for (const tick of ticks) {
+      const line = document.createElement("span");
+      line.className = "grid-line";
+      line.style.left = pct(tick);
+      grid.append(line);
+    }
+    chartEl.append(grid);
+
+    for (const item of data) {
+      const rowType = item.isUk ? "highlight-uk" : "";
+
+      const label = document.createElement("div");
+      label.className = `label row ${rowType}`;
+      label.textContent = item.project;
+      chartEl.append(label);
+
+      const barShell = document.createElement("div");
+      barShell.className = `bar-shell row ${rowType}`;
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.width = pct(item.value);
+      bar.dataset.tooShort = item.value < 16 ? "true" : "false";
+      bar.setAttribute("title", `${item.project}: £${item.value.toFixed(1)}m`);
+
+      const value = document.createElement("span");
+      value.className = "value";
+      value.textContent = `£${item.value.toFixed(1)}m`;
+      bar.append(value);
+
+      barShell.append(bar);
+      chartEl.append(barShell);
+    }
+  </script>
+</body>
+</html>
